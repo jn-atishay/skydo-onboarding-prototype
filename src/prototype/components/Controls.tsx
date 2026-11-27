@@ -3,6 +3,7 @@
 import React from "react";
 import { BUSINESS_TYPE_LIST, StepId, usePrototype } from "../state";
 import { screensFor, indexOfStep, journeyLength, journeyNumber } from "../screens";
+import { logout } from "./AccessGate";
 
 export function LeftRail({ onJump }: { onJump: (s: StepId) => void }) {
   const { step, businessType, railOpen, set } = usePrototype();
@@ -51,8 +52,6 @@ export function TopBar({
 }) {
   const { businessType, variant, jumpTo } = usePrototype();
 
-  if (!typeAware && !variants) return null;
-
   return (
     <div className="proto-topbar">
       {typeAware && (
@@ -88,6 +87,10 @@ export function TopBar({
           </div>
         </div>
       )}
+
+      <button className="proto-btn proto-btn-ghost proto-logout" onClick={logout} title="Log out of the walkthrough">
+        Log out
+      </button>
     </div>
   );
 }

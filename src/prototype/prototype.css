@@ -995,3 +995,10 @@ body,
   color: #b7bdc8;
   cursor: default;
 }
+
+/* Log out sits at the far right of the top bar on every screen. */
+.proto-logout {
+  margin-left: auto;
+  padding: 6px 14px;
+  font-size: 12.5px;
+}

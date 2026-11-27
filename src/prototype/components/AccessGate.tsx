@@ -4,16 +4,20 @@
 // ships in the page itself, so anyone determined can get past it. It keeps casual
 // visitors out and makes clear the deck is internal.
 //
-// Only a yes/no flag is remembered in this browser; the email itself is never stored
-// or sent anywhere.
-import React, { useState } from "react";
+// Only the time access was granted is remembered in this browser, and it lapses after
+// 24 hours; the email itself is never stored or sent anywhere.
+import React, { useEffect, useState } from "react";
 import SkydoLogoBig from "../../skydo/components/Icons/SkydoLogoBig";
 
 const KEY = "skydo-proto-access";
+const ACCESS_MS = 24 * 60 * 60 * 1000;
 
+/** Access holds for 24 hours from the moment the email was accepted. The old "1" flag
+ *  reads as a time in 1970, so anyone let in before this change is asked once more. */
 function hasAccess(): boolean {
   try {
-    return window.localStorage.getItem(KEY) === "1";
+    const grantedAt = Number(window.localStorage.getItem(KEY));
+    return grantedAt > 0 && Date.now() - grantedAt < ACCESS_MS;
   } catch {
     return false;
   }
@@ -21,10 +25,20 @@ function hasAccess(): boolean {
 
 function rememberAccess() {
   try {
-    window.localStorage.setItem(KEY, "1");
+    window.localStorage.setItem(KEY, String(Date.now()));
   } catch {
     // Private windows can refuse storage; the gate simply asks again next time.
   }
+}
+
+/** Forget access and reload, which lands back on the email screen. */
+export function logout() {
+  try {
+    window.localStorage.removeItem(KEY);
+  } catch {
+    // nothing stored to clear
+  }
+  window.location.reload();
 }
 
 /** A Skydo work address: something before the @, and exactly the skydo.com domain. */
@@ -36,6 +50,20 @@ export function AccessGate({ children }: { children: React.ReactNode }) {
   const [open, setOpen] = useState(hasAccess);
   const [email, setEmail] = useState("");
   const [error, setError] = useState(false);
+
+  // A tab left open past the 24 hours closes too: check every minute and on return.
+  useEffect(() => {
+    if (!open) return;
+    const check = () => {
+      if (!hasAccess()) setOpen(false);
+    };
+    const timer = window.setInterval(check, 60 * 1000);
+    document.addEventListener("visibilitychange", check);
+    return () => {
+      window.clearInterval(timer);
+      document.removeEventListener("visibilitychange", check);
+    };
+  }, [open]);
 
   if (open) return <>{children}</>;
 
