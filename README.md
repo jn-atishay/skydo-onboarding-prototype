@@ -29,6 +29,7 @@ off). This is a courtesy split, not security: the figures still ship inside the 
 | (i) beside a field | Extra explanation for that field, such as what the fourth letter of a PAN decides. |
 | Back / Next | Move through the journey. Browser back and forward work too. |
 | Reset | Clears everything and returns to the start. |
+| Tap a blank spot | Briefly outlines everything on the screen that can be tapped, then fades. |
 | Tap a text field | Fills it with a sample value that suits the field. Tap again to clear it. Typing is switched off, so no real details can be entered. Dropdowns still open their list. |
 | P | Presenter mode: hides the rail and bars so only the product shows. The (i) buttons stay. |
 | Right / left arrow | Next and Back, from the keyboard. Also works in presenter mode. |

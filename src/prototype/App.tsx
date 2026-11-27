@@ -7,9 +7,12 @@ import { InfoButton, InfoPanel, NumbersButton, NumbersCard, hasNumbers } from ".
 import { useSeedProductStores } from "./useProductStores";
 import { hasFullView } from "./components/AccessGate";
 import { installTapToFill } from "./tapToFill";
+import { installClickHints } from "./clickHints";
 
 // No field in the product screens takes typing: tap to fill a sample, tap to clear.
 installTapToFill();
+// Tapping a blank part of a screen briefly outlines what can be tapped.
+installClickHints();
 import { ScreenHost } from "./ScreenHost";
 import { ScreenErrorBoundary } from "./components/ErrorBoundary";
 import { notifyRouter } from "../shims/next-router";
