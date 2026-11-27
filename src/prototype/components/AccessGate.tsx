@@ -4,13 +4,29 @@
 // ships in the page itself, so anyone determined can get past it. It keeps casual
 // visitors out and makes clear the deck is internal.
 //
-// Only the time access was granted is remembered in this browser, and it lapses after
-// 24 hours; the email itself is never stored or sent anywhere.
+// Only the time access was granted, and whether this is the full view, are remembered
+// in this browser. Access lapses after 24 hours; the email itself is never stored or
+// sent anywhere.
+//
+// The full view (the August funnel slide and every number) is for the owner's email
+// only. Everyone else sees the journey and the qualitative (i) notes. Like the gate,
+// this is a courtesy split: the figures still ship inside the page.
 import React, { useEffect, useState } from "react";
 import SkydoLogoBig from "../../skydo/components/Icons/SkydoLogoBig";
 
 const KEY = "skydo-proto-access";
+const VIEW_KEY = "skydo-proto-view";
 const ACCESS_MS = 24 * 60 * 60 * 1000;
+const FULL_VIEW_EMAILS = ["atishay@skydo.com", "atishay.jain@skydo.com"];
+
+/** True when the person let in used an owner email: funnel slide and numbers shown. */
+export function hasFullView(): boolean {
+  try {
+    return window.localStorage.getItem(VIEW_KEY) === "full";
+  } catch {
+    return false;
+  }
+}
 
 /** Access holds for 24 hours from the moment the email was accepted. The old "1" flag
  *  reads as a time in 1970, so anyone let in before this change is asked once more. */
@@ -23,8 +39,10 @@ function hasAccess(): boolean {
   }
 }
 
-function rememberAccess() {
+function rememberAccess(email: string) {
   try {
+    const full = FULL_VIEW_EMAILS.includes(email.trim().toLowerCase());
+    window.localStorage.setItem(VIEW_KEY, full ? "full" : "limited");
     window.localStorage.setItem(KEY, String(Date.now()));
   } catch {
     // Private windows can refuse storage; the gate simply asks again next time.
@@ -35,6 +53,7 @@ function rememberAccess() {
 export function logout() {
   try {
     window.localStorage.removeItem(KEY);
+    window.localStorage.removeItem(VIEW_KEY);
   } catch {
     // nothing stored to clear
   }
@@ -70,7 +89,7 @@ export function AccessGate({ children }: { children: React.ReactNode }) {
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
     if (isSkydoEmail(email)) {
-      rememberAccess();
+      rememberAccess(email);
       setOpen(true);
     } else {
       setError(true);

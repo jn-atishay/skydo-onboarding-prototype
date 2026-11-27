@@ -16,9 +16,12 @@ export function InfoButton({ onClick, label = "Why this screen exists" }: { onCl
 
 export function InfoPanel({
   screenId,
+  showNumbers,
   onClose,
 }: {
   screenId: string;
+  /** False outside the full view: the panel keeps only the qualitative notes. */
+  showNumbers: boolean;
   onClose: () => void;
 }) {
   const info = SCREEN_INFO[screenId];
@@ -54,7 +57,7 @@ export function InfoPanel({
           ))}
         </section>
 
-        <FunnelNumbers funnel={info.funnel} />
+        {showNumbers ? <FunnelNumbers funnel={info.funnel} /> : <DropOffReasons reasons={info.funnel.reasons} />}
       </div>
     </div>
   );
@@ -151,6 +154,20 @@ function FunnelNumbers({ funnel }: { funnel: Funnel }) {
           {PERIOD}
         </p>
       )}
+    </section>
+  );
+}
+
+/** The qualitative half of the funnel section: why people stop here, with no figures. */
+function DropOffReasons({ reasons }: { reasons: string[] }) {
+  return (
+    <section className="proto-modal-section">
+      <h3>Why people drop off here</h3>
+      <ul>
+        {reasons.map((r, i) => (
+          <li key={i}>{r}</li>
+        ))}
+      </ul>
     </section>
   );
 }

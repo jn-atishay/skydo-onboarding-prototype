@@ -1,6 +1,7 @@
 // The journey, in order. Each entry says which business types reach that screen and
 // which sub-stages it steps through.
 import { BUSINESS_TYPES, COMPANY_TYPES, StepId } from "./state";
+import { hasFullView } from "./components/AccessGate";
 
 export interface ScreenDef {
   id: StepId;
@@ -67,9 +68,11 @@ export const SCREENS: ScreenDef[] = [
   },
 ];
 
-/** The screens a given business type actually walks through. */
+/** The screens a given business type actually walks through. The funnel slide is
+ *  only in the full view. */
 export function screensFor(businessType: string): ScreenDef[] {
-  return SCREENS.filter((s) => !s.only || s.only.includes(businessType));
+  const full = hasFullView();
+  return SCREENS.filter((s) => (!s.only || s.only.includes(businessType)) && (full || !s.slide));
 }
 
 export function indexOfStep(step: StepId, businessType: string): number {

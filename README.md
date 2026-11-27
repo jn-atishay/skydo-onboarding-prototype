@@ -10,6 +10,14 @@ each step, what usually goes wrong, and why each screen exists.
 > login, no backend and no real data. The sample customer is named Atishay Jain; every
 > PAN, bank account, account number and document on screen is invented.
 
+## Who sees what
+
+A Skydo work email opens the walkthrough for 24 hours; Log out (top right) ends it
+sooner. Only the owner's email gets the full view: the August funnel slide, the chart
+button and the figures in the (i) panels. Everyone else starts at sign-up and their
+(i) panels keep only the qualitative notes (why the screen exists, why people drop
+off). This is a courtesy split, not security: the figures still ship inside the page.
+
 ## How to use it
 
 | Control | What it does |

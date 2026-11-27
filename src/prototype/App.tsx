@@ -5,6 +5,7 @@ import { SCREENS, screensFor, indexOfStep } from "./screens";
 import { BottomBar, LeftRail, TopBar } from "./components/Controls";
 import { InfoButton, InfoPanel, NumbersButton, NumbersCard, hasNumbers } from "./components/InfoPopup";
 import { useSeedProductStores } from "./useProductStores";
+import { hasFullView } from "./components/AccessGate";
 import { installTapToFill } from "./tapToFill";
 
 // No field in the product screens takes typing: tap to fill a sample, tap to clear.
@@ -109,7 +110,8 @@ export default function App() {
 
   const onReset = useCallback(() => {
     reset();
-    history.pushState(null, "", "#/intro/FREELANCER");
+    const first = screensFor(usePrototype.getState().businessType)[0]?.id ?? "intro";
+    history.pushState(null, "", `#/${first}/FREELANCER`);
     notifyRouter();
   }, [reset]);
 
@@ -142,15 +144,15 @@ export default function App() {
           <div className="proto-screen-wrap">
             {!def.slide && (
               <div className="proto-corner">
-                {hasNumbers(step) && <NumbersButton on={numbersOn} onClick={() => setNumbersOn((v) => !v)} />}
+                {hasFullView() && hasNumbers(step) && <NumbersButton on={numbersOn} onClick={() => setNumbersOn((v) => !v)} />}
                 <InfoButton onClick={() => setInfoOpen(true)} />
               </div>
             )}
-            {!def.slide && numbersOn && <NumbersCard key={step} screenId={step} />}
+            {!def.slide && numbersOn && hasFullView() && <NumbersCard key={step} screenId={step} />}
             <ScreenErrorBoundary screen={`${step}-${businessType}-${variant}`}>
               {/* wait until the URL has been read, so a deep link mounts its own
                   screen first rather than flashing the sign-up page */}
-              {booted && <ScreenHost key={jump} step={step} />}
+              {booted && idx !== -1 && <ScreenHost key={jump} step={step} />}
             </ScreenErrorBoundary>
           </div>
         </div>
@@ -165,7 +167,7 @@ export default function App() {
         )}
       </main>
 
-      {infoOpen && <InfoPanel screenId={step} onClose={() => setInfoOpen(false)} />}
+      {infoOpen && <InfoPanel screenId={step} showNumbers={hasFullView()} onClose={() => setInfoOpen(false)} />}
     </div>
     </AppContext.Provider>
   );
